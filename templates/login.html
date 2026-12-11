@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Connexion - US1{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 440px; margin: 40px auto;">
+    <h2>Authentification</h2>
+    <form method="post" action="{{ url_for('login') }}">
+        <div class="form-row">
+            <input type="email" name="email" placeholder="Adresse email" required style="width: 100%;">
+        </div>
+        <div class="form-row">
+            <input type="password" name="mot_de_passe" placeholder="Mot de passe" required style="width: 100%;">
+        </div>
+        <button type="submit" style="width: 100%;">Se connecter</button>
+    </form>
+    <p style="font-size: 13px; color: #4b5563; margin-top: 14px;">
+        Pas encore de compte ? <a href="{{ url_for('register') }}">Créer un compte</a> ·
+        <a href="{{ url_for('catalogue') }}">Mode visiteur</a>
+    </p>
+    <hr style="margin: 20px 0;">
+    <p style="font-size: 13px; color: #4b5563;">
+        <strong>Comptes de test :</strong><br>
+        Client : <code>client@agence.ma</code> / <code>Client123!</code><br>
+        Admin : <code>admin@agence.ma</code> / <code>Admin123!</code>
+    </p>
+</div>
+{% endblock %}

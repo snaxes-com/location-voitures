@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Modifier voiture #{{ voiture.id_voiture }} - US11{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 20px auto;">
+    <h2>Modifier la voiture #{{ voiture.id_voiture }}</h2>
+    <form method="post" action="{{ url_for('modifier_voiture', id_voiture=voiture.id_voiture) }}">
+        <div class="form-row">
+            <input type="text" name="marque" value="{{ voiture.marque }}" placeholder="Marque *" required style="width: 100%;">
+        </div>
+        <div class="form-row">
+            <input type="text" name="modele" value="{{ voiture.modele }}" placeholder="Modèle *" required style="width: 100%;">
+        </div>
+        <div class="form-row">
+            <input type="text" name="immatriculation" value="{{ voiture.immatriculation }}" placeholder="Immatriculation *" required style="width: 100%;">
+        </div>
+        <div class="form-row">
+            <input type="number" step="0.01" name="prix_journalier" value="{{ voiture.prix_journalier }}" placeholder="Prix / jour *" required style="width: 100%;">
+        </div>
+        <div class="form-row">
+            <select name="statut" style="width: 100%;">
+                <option value="disponible" {% if voiture.statut == 'disponible' %}selected{% endif %}>disponible</option>
+                <option value="maintenance" {% if voiture.statut == 'maintenance' %}selected{% endif %}>maintenance</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <button type="submit">Enregistrer les modifications</button>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn" style="background:#6b7280;">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

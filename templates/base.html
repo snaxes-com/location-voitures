@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Location d'Automobiles{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div><strong>AutoLoc ENSIASD</strong></div>
+        <div>
+            {% if session.get('user_id') %}
+                <span>{{ session.get('nom') }} ({{ session.get('role') }})</span>
+                {% if session.get('role') == 'client' %}
+                    <a href="{{ url_for('catalogue') }}">Catalogue</a>
+                    <a href="{{ url_for('mes_reservations') }}">Mes réservations</a>
+                {% elif session.get('role') == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}">Administration</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">Se déconnecter</a>
+            {% else %}
+                <span>Mode visiteur</span>
+                <a href="{{ url_for('catalogue') }}">Catalogue</a>
+                <a href="{{ url_for('login') }}">Connexion</a>
+                <a href="{{ url_for('register') }}">Créer un compte</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

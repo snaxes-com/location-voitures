@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Créer un compte{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 460px; margin: 40px auto;">
+    <h2>Créer un compte client</h2>
+    <form method="post" action="{{ url_for('register') }}">
+        <div class="form-row">
+            <input type="text" name="nom" placeholder="Nom complet *" required style="width: 100%;">
+        </div>
+        <div class="form-row">
+            <input type="email" name="email" placeholder="Adresse email *" required style="width: 100%;">
+        </div>
+        <div class="form-row">
+            <input type="text" name="telephone" placeholder="Téléphone (ex: +212 6...) *" required style="width: 100%;">
+        </div>
+        <div class="form-row">
+            <input type="password" name="mot_de_passe" placeholder="Mot de passe (min. 6 caractères) *" required style="width: 100%;">
+        </div>
+        <div class="form-row">
+            <input type="password" name="confirmation" placeholder="Confirmer le mot de passe *" required style="width: 100%;">
+        </div>
+        <button type="submit" style="width: 100%;">Créer mon compte</button>
+    </form>
+    <hr style="margin: 20px 0;">
+    <p style="font-size: 13px; color: #4b5563;">
+        Déjà inscrit ? <a href="{{ url_for('login') }}">Se connecter</a> ·
+        <a href="{{ url_for('catalogue') }}">Continuer en visiteur</a>
+    </p>
+</div>
+{% endblock %}

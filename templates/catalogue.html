@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Catalogue - US05, US06 & US07{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Rechercher et filtrer les voitures</h2>
+    <form method="get" action="{{ url_for('catalogue') }}" class="form-row">
+        <input type="text" name="marque" placeholder="Marque (ex: Dacia)" value="{{ filtres.marque }}">
+        <input type="text" name="modele" placeholder="Modèle (ex: Logan)" value="{{ filtres.modele }}">
+        <input type="number" step="0.01" name="prix_min" placeholder="Prix min / jour (MAD)" value="{{ filtres.prix_min }}">
+        <input type="number" step="0.01" name="prix_max" placeholder="Prix max / jour (MAD)" value="{{ filtres.prix_max }}">
+        <button type="submit">Filtrer</button>
+        <a href="{{ url_for('catalogue') }}" class="btn" style="background:#6b7280;">Réinitialiser</a>
+    </form>
+</div>
+
+{% if voitures %}
+    <div class="grid-3">
+        {% for v in voitures %}
+        <div class="card">
+            {% if v.image_filename %}
+                <img src="{{ url_for('static', filename='uploads/' ~ v.image_filename) }}" alt="{{ v.marque }} {{ v.modele }}" class="car-img">
+            {% endif %}
+            <h3>{{ v.marque }} {{ v.modele }}</h3>
+            <p><strong>Immatriculation :</strong> {{ v.immatriculation }}</p>
+            <p><strong>Prix journalier :</strong> {{ "%.2f"|format(v.prix_journalier) }} MAD</p>
+            <p><strong>Statut :</strong> {{ v.statut }}</p>
+
+            <div style="margin-bottom: 10px;">
+                <a href="{{ url_for('details_voiture', id_voiture=v.id_voiture) }}" class="btn" style="background:#374151;">Voir détails & disponibilité</a>
+            </div>
+
+            {% if session.get('user_id') %}
+                <form method="post" action="{{ url_for('reserver') }}">
+                    <input type="hidden" name="id_voiture" value="{{ v.id_voiture }}">
+                    <div class="form-row">
+                        <label style="font-size:12px;">Début :
+                            <input type="date" name="date_debut" required>
+                        </label>
+                        <label style="font-size:12px;">Fin :
+                            <input type="date" name="date_fin" required>
+                        </label>
+                    </div>
+                    <button type="submit">Envoyer la demande</button>
+                </form>
+            {% else %}
+                <div style="margin-top: 8px;">
+                    <a href="{{ url_for('login') }}" class="btn">Connectez-vous pour réserver</a>
+                </div>
+                <div style="margin-top: 8px;">
+                    <a href="{{ url_for('register') }}" style="font-size: 13px;">Créer un compte</a>
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <p>Aucune voiture ne correspond aux critères sélectionnés.</p>
+    </div>
+{% endif %}
+{% endblock %}

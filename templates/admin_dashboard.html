@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Administration - US11 & US16{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Ajouter une voiture au catalogue (photo automatique Google)</h2>
+    <form method="post" action="{{ url_for('ajouter_voiture') }}" class="form-row">
+        <input type="text" name="marque" placeholder="Marque *" required>
+        <input type="text" name="modele" placeholder="Modèle *" required>
+        <input type="text" name="immatriculation" placeholder="Immatriculation unique *" required>
+        <input type="number" step="0.01" name="prix_journalier" placeholder="Prix / jour *" required>
+        <select name="statut">
+            <option value="disponible">disponible</option>
+            <option value="maintenance">maintenance</option>
+        </select>
+        <button type="submit">Ajouter</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Gestion des demandes de réservation</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Client</th>
+                <th>Voiture</th>
+                <th>Période</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in demandes %}
+            <tr>
+                <td>{{ d.id_reservation }}</td>
+                <td>{{ d.client_nom }} ({{ d.client_email }})</td>
+                <td>{{ d.marque }} {{ d.modele }}</td>
+                <td>{{ d.date_debut }} → {{ d.date_fin }}</td>
+                <td>{{ "%.2f"|format(d.montant) }} MAD</td>
+                <td>
+                    {% set cls = d.statut.replace(' ', '-') %}
+                    <span class="badge badge-{{ cls }}">{{ d.statut }}</span>
+                </td>
+                <td>
+                    {% if d.statut == 'en attente' %}
+                        <form method="post" action="{{ url_for('traiter_reservation', id_reservation=d.id_reservation) }}" style="display:inline;">
+                            <button type="submit" name="action" value="accepter" class="btn-accept">Accepter</button>
+                            <button type="submit" name="action" value="refuser" class="btn-reject">Refuser</button>
+                        </form>
+                    {% else %}
+                        <em>Déjà traitée</em>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7">Aucune demande enregistrée.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Locations en cours (US16)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Client</th>
+                <th>Voiture</th>
+                <th>Période</th>
+                <th>Montant</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in locations_en_cours %}
+            <tr>
+                <td>{{ l.id_reservation }}</td>
+                <td>{{ l.client_nom }} ({{ l.client_email }})</td>
+                <td>{{ l.marque }} {{ l.modele }} ({{ l.immatriculation }})</td>
+                <td>{{ l.date_debut }} → {{ l.date_fin }}</td>
+                <td>{{ "%.2f"|format(l.montant) }} MAD</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">Aucune location en cours.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Locations passées (US16)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Client</th>
+                <th>Voiture</th>
+                <th>Période</th>
+                <th>Montant</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in locations_passees %}
+            <tr>
+                <td>{{ l.id_reservation }}</td>
+                <td>{{ l.client_nom }} ({{ l.client_email }})</td>
+                <td>{{ l.marque }} {{ l.modele }} ({{ l.immatriculation }})</td>
+                <td>{{ l.date_debut }} → {{ l.date_fin }}</td>
+                <td>{{ "%.2f"|format(l.montant) }} MAD</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">Aucune location passée.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Parc automobile</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Photo</th>
+                <th>Marque</th>
+                <th>Modèle</th>
+                <th>Immatriculation</th>
+                <th>Prix / jour</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in voitures %}
+            <tr>
+                <td>{{ v.id_voiture }}</td>
+                <td>
+                    {% if v.image_filename %}
+                        <img src="{{ url_for('static', filename='uploads/' ~ v.image_filename) }}" alt="{{ v.marque }}" class="thumb-img">
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>{{ v.marque }}</td>
+                <td>{{ v.modele }}</td>
+                <td>{{ v.immatriculation }}</td>
+                <td>{{ "%.2f"|format(v.prix_journalier) }} MAD</td>
+                <td>{{ v.statut }}</td>
+                <td>
+                    <a href="{{ url_for('modifier_voiture', id_voiture=v.id_voiture) }}" class="btn">Modifier</a>
+                    <form method="post" action="{{ url_for('supprimer_voiture', id_voiture=v.id_voiture) }}" onsubmit="return confirm('Supprimer cette voiture ?');" style="display:inline;">
+                        <button type="submit" class="btn-reject">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

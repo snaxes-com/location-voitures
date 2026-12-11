@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ voiture.marque }} {{ voiture.modele }} - Détails{% endblock %}
+{% block content %}
+<div class="card">
+    <a href="{{ url_for('catalogue') }}" class="btn" style="background:#6b7280; margin-bottom: 14px;">← Retour au catalogue</a>
+
+    {% if voiture.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/' ~ voiture.image_filename) }}" alt="{{ voiture.marque }} {{ voiture.modele }}" class="car-img" style="max-height: 280px;">
+    {% endif %}
+
+    <h2>{{ voiture.marque }} {{ voiture.modele }}</h2>
+    <p><strong>Immatriculation :</strong> {{ voiture.immatriculation }}</p>
+    <p><strong>Prix journalier :</strong> {{ "%.2f"|format(voiture.prix_journalier) }} MAD</p>
+    <p><strong>Statut actuel :</strong> {{ voiture.statut }}</p>
+</div>
+
+<div class="card">
+    <h3>Vérifier la disponibilité sur une période (US07)</h3>
+    <form method="post" action="{{ url_for('details_voiture', id_voiture=voiture.id_voiture) }}" class="form-row">
+        <label style="font-size:13px;">Date début :
+            <input type="date" name="check_debut" value="{{ verif_dates.date_debut }}" required>
+        </label>
+        <label style="font-size:13px;">Date fin :
+            <input type="date" name="check_fin" value="{{ verif_dates.date_fin }}" required>
+        </label>
+        <button type="submit">Vérifier disponibilité</button>
+    </form>
+
+    {% if resultat_dispo %}
+        <div class="alert {{ 'alert-success' if resultat_dispo.disponible else 'alert-danger' }}" style="margin-top: 12px;">
+            {{ resultat_dispo.message }}
+        </div>
+    {% endif %}
+
+    <h4 style="margin-top: 18px;">Périodes déjà réservées / en attente :</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Date début</th>
+                <th>Date fin</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reservations_actives %}
+            <tr>
+                <td>{{ r.date_debut }}</td>
+                <td>{{ r.date_fin }}</td>
+                <td>{{ r.statut }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">Aucune période bloquée pour ce véhicule.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if session.get('user_id') and voiture.statut == 'disponible' %}
+<div class="card">
+    <h3>Soumettre une demande de réservation</h3>
+    <form method="post" action="{{ url_for('reserver') }}" class="form-row">
+        <input type="hidden" name="id_voiture" value="{{ voiture.id_voiture }}">
+        <label style="font-size:13px;">Date début :
+            <input type="date" name="date_debut" required>
+        </label>
+        <label style="font-size:13px;">Date fin :
+            <input type="date" name="date_fin" required>
+        </label>
+        <button type="submit">Envoyer la demande</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

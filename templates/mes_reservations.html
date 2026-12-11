@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Mes réservations{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Mes demandes et réservations</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Véhicule</th>
+                <th>Date début</th>
+                <th>Date fin</th>
+                <th>Montant</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reservations %}
+            <tr>
+                <td>{{ r.id_reservation }}</td>
+                <td>{{ r.marque }} {{ r.modele }} ({{ r.immatriculation }})</td>
+                <td>{{ r.date_debut }}</td>
+                <td>{{ r.date_fin }}</td>
+                <td>{{ "%.2f"|format(r.montant) }} MAD</td>
+                <td>
+                    {% set cls = r.statut.replace(' ', '-') %}
+                    <span class="badge badge-{{ cls }}">{{ r.statut }}</span>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">Aucune réservation enregistrée pour le moment.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
